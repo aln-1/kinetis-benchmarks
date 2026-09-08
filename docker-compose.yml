@@ -22,7 +22,11 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      # -h 127.0.0.1 (TCP), NOT -h localhost (socket): the image's init
+      # phase runs a temporary skip-networking server whose socket
+      # answers a ping before the real server listens on TCP, releasing
+      # migrate into "connection refused" on a fresh mysql_data volume.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-proot"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -60,9 +64,10 @@ services:
   # The same Kinetis application as the target above, served by RoadRunner
   # (rr serve) instead of FrankenPHP worker mode. public/index.php is
   # unchanged — Kinetis's RuntimeDetector picks the right adapter on its
-  # own — so only the Dockerfile/composer.json (kinetis/roadrunner-adapter
-  # added) and .rr.yaml differ; src/ and public/ are copied straight from
-  # kinetis/, not duplicated.
+  # own — so only the Dockerfile, composer.json/composer.lock
+  # (kinetis/roadrunner-adapter added) and .rr.yaml differ; src/,
+  # resources/ and public/ are copied straight from kinetis/, not
+  # duplicated.
   kinetis-roadrunner:
     build:
       context: .

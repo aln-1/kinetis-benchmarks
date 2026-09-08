@@ -96,6 +96,13 @@ every PHP-FPM target. Debug/development mode is off in every framework
 (`APP_ENV=prod`, `YII_DEBUG=false`, `CI_ENVIRONMENT=production`,
 CakePHP `debug=false`, Laravel `APP_DEBUG=false`).
 
+The two Kinetis SAPI targets additionally set `enable_post_data_reading=0`,
+which Kinetis requires so it reads and bounds the request body itself
+rather than letting PHP parse it first. It is a correctness requirement
+of the framework, not a tuning knob, and it cannot affect these numbers
+either way: all six routes are `GET` with no request body for PHP to
+read.
+
 **Each framework's own AOT/pre-warming, enabled:** Symfony
 `cache:warmup` at image build; Laravel `config:cache`/`route:cache`/
 `view:cache` at container start (config caching bakes env values, and

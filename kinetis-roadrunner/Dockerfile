@@ -29,10 +29,10 @@ ENV DB_MAX_CONNECTIONS=12 \
 
 WORKDIR /app
 
-COPY kinetis-roadrunner/composer.json ./
+COPY kinetis-roadrunner/composer.json kinetis-roadrunner/composer.lock ./
 RUN composer install --no-dev --no-scripts --no-interaction --no-progress --optimize-autoloader
 
-COPY kinetis-roadrunner/public ./public
+COPY kinetis/public ./public
 COPY kinetis/src ./src
 COPY kinetis/resources ./resources
 COPY kinetis-roadrunner/.rr.yaml ./.rr.yaml

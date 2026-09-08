@@ -20,6 +20,7 @@ RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
         echo "opcache.max_accelerated_files=20000"; \
         echo "opcache.jit=tracing"; \
         echo "opcache.jit_buffer_size=64M"; \
+        echo "enable_post_data_reading=0"; \
     } > "$PHP_INI_DIR/conf.d/zz-opcache-tuning.ini"
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
