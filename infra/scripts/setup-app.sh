@@ -22,7 +22,8 @@ cd /home/ubuntu/kinetis-benchmarks
 # Every kb-<name> image run-aws-sweep.sh / run-selective.sh can start, one
 # per line: "<name> <build context> [<Dockerfile>]", paths relative to the
 # repo root, the Dockerfile defaulting to <context>/Dockerfile. Registering
-# a target is one line here. All build in parallel.
+# a target is one line here. All build in parallel. When TARGETS is set
+# (space-separated names), only those images are built.
 IMAGES="
 kinetis-frankenphp kinetis-frankenphp kinetis-frankenphp/docker/Dockerfile
 kinetis-amphp . kinetis-amphp/Dockerfile
@@ -48,6 +49,9 @@ slim-frankenphp slim-frankenphp
 
 while read -r name context dockerfile; do
     [ -n "$name" ] || continue
+    if [ -n "${TARGETS:-}" ]; then
+        case " $TARGETS " in *" $name "*) ;; *) continue ;; esac
+    fi
     sudo docker build -t "kb-${name}" -f "${dockerfile:-${context}/Dockerfile}" "./${context}" > "/tmp/build-${name}.log" 2>&1 &
 done <<EOF
 $IMAGES
@@ -57,6 +61,9 @@ wait
 echo "Build results:"
 while read -r name context dockerfile; do
     [ -n "$name" ] || continue
+    if [ -n "${TARGETS:-}" ]; then
+        case " $TARGETS " in *" $name "*) ;; *) continue ;; esac
+    fi
     if sudo docker image inspect "kb-${name}" >/dev/null 2>&1; then
         echo "  ${name}: OK"
     else

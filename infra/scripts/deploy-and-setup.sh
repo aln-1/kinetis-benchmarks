@@ -46,13 +46,13 @@ ssm_run "$DB_INSTANCE" "$(cat setup-db.sh)" 600
 echo "=== setup-client.sh (client instance — builds wrkx from source) ==="
 ssm_run "$CLIENT_INSTANCE" "$(cat setup-client.sh)" 600
 
-# The 5 default targets (kinetis-amphp, laravel-octane-frankenphp,
-# symfony-frankenphp, hyperf-swoole, spiral-roadrunner) plus the other kb-* images in
-# setup-app.sh's IMAGES list, all built in parallel. The two Rust targets
-# (axum, laravel-rust) compile with fat LTO, so this waits up to 45 minutes (within SSM's
-# default 1-hour command timeout).
-echo "=== setup-app.sh (app instance — builds the 5 default targets and every other kb-* image, this is the slow one) ==="
-ssm_run "$APP_INSTANCE" "$(cat setup-app.sh)" 2700
+# Builds only the images named in TARGETS (same names as run-aws-sweep.sh);
+# with TARGETS unset, every kb-* image in setup-app.sh's IMAGES list, in
+# parallel. The two Rust targets (axum, laravel-rust) compile with fat LTO,
+# so a full build waits up to 45 minutes (within SSM's 1-hour default).
+echo "=== setup-app.sh (app instance — builds ${TARGETS:-every kb-* image}, this is the slow one) ==="
+ssm_run "$APP_INSTANCE" "export TARGETS='${TARGETS:-}'
+$(cat setup-app.sh)" 2700
 
 echo
 echo "Setup complete. Run ./run-aws-sweep.sh to start the benchmark sweep."
