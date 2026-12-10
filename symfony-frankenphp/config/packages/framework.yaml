@@ -1,0 +1,12 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    # Stateless benchmark routes: no session, no CSRF, no ESI/fragments.
+    session: false
+    csrf_protection: false
+    http_method_override: false
+    handle_all_throwables: true
+    php_errors:
+        log: true
+    router:
+        utf8: true
+        strict_requirements: null

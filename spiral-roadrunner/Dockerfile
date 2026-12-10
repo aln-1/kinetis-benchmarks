@@ -1,6 +1,8 @@
-FROM ghcr.io/roadrunner-server/roadrunner:latest AS roadrunner
+# Pinned: RoadRunner 3.3.2 (the latest 3.x release) by tag and multi-arch
+# index digest, and PHP 8.4.28. Dependencies come from composer.lock.
+FROM ghcr.io/roadrunner-server/roadrunner:3.3.2@sha256:2d7d5af0bc7ec1c25db47f18e2ff1c3272d04ed9edfd37514a8815c178389114 AS roadrunner
 
-FROM php:8.4-cli-alpine
+FROM php:8.4.28-cli-alpine
 
 # ext-sockets compiles fine under Alpine — $PHPIZE_DEPS alone is not
 # enough (a missing linux/sock_diag.h), but linux-headers closes the gap.
@@ -25,13 +27,17 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
-COPY composer.json ./
+COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-interaction --no-progress --optimize-autoloader
 
 COPY . .
 
 RUN composer dump-autoload --no-dev --optimize
 
+RUN chmod +x /app/start.sh
+
 EXPOSE 8080
 
-CMD ["rr", "serve", "-c", ".rr.yaml"]
+# Worker count is derived from the harness's APP_CORES and DB_POOL_SIZE
+# (start.sh).
+CMD ["/app/start.sh"]

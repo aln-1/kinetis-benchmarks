@@ -1,0 +1,42 @@
+[package]
+name = "axum-bench"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+[lib]
+name = "app"
+
+[dependencies]
+# The shared foundation: the exact versions laravel-rust 0.3.0 resolves in laravel-rust/Cargo.lock
+# (see VERSIONS.md). Bump them only together with laravel-rust/.
+axum = "=0.8.9"
+hyper = "=1.13.1"
+hyper-util = "=0.1.21"
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "net"] }
+tower = "=0.5.3"
+# The same view engine, at the version and with the features laravel-rust's view layer uses.
+minijinja = { version = "=2.24.0", features = ["loader", "json", "urlencode", "loop_controls", "preserve_order"] }
+serde_json = "=1.0.157"
+# The ORM: Diesel's query DSL, run asynchronously by diesel-async on mysql_async, the MySQL driver
+# laravel-rust 0.3.0's own ORM uses. Only diesel's `mysql_backend` feature: its `mysql` feature
+# would link libmysqlclient, which diesel-async doesn't use.
+diesel = { version = "=2.4.1", default-features = false, features = ["mysql_backend"] }
+diesel-async = { version = "=0.10.1", features = ["mysql", "deadpool"] }
+# The driver, pinned to laravel-rust's version with laravel-rust-database's exact feature list,
+# so both targets compile the same mysql_async.
+mysql_async = { version = "=0.37.1", default-features = false, features = ["minimal-rust", "rustls-tls", "ring"] }
+# Same versions as laravel-rust/Cargo.lock.
+mimalloc = "=0.1.52"
+rand = "=0.10.5"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "=0.5.3", features = ["util"] }
+
+# Identical in laravel-rust/Cargo.toml: the two targets differ only in framework code.
+[profile.release]
+lto = "fat"
+codegen-units = 1

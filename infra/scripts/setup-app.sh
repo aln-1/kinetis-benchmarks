@@ -19,23 +19,49 @@ fi
 
 cd /home/ubuntu/kinetis-benchmarks
 
-sudo docker build -t kb-kinetis -f kinetis/docker/Dockerfile ./kinetis > /tmp/build-kinetis.log 2>&1 &
-sudo docker build -t kb-kinetis-fpm -f kinetis-fpm/Dockerfile . > /tmp/build-kinetis-fpm.log 2>&1 &
-sudo docker build -t kb-laravel-octane -f laravel-octane/Dockerfile . > /tmp/build-laravel-octane.log 2>&1 &
-# The RoadRunner pair is outside the 10-target suite (see the README),
-# but run-aws-sweep.sh/run-selective.sh reach it through TARGETS, and
-# that needs the images present.
-sudo docker build -t kb-kinetis-roadrunner -f kinetis-roadrunner/Dockerfile . > /tmp/build-kinetis-roadrunner.log 2>&1 &
-for name in laravel symfony codeigniter yii2 cakephp slim slim-frankenphp spiral-roadrunner; do
-    sudo docker build -t "kb-${name}" "./${name}" > "/tmp/build-${name}.log" 2>&1 &
-done
+# Every kb-<name> image run-aws-sweep.sh / run-selective.sh can start, one
+# per line: "<name> <build context> [<Dockerfile>]", paths relative to the
+# repo root, the Dockerfile defaulting to <context>/Dockerfile. Registering
+# a target is one line here. All build in parallel.
+IMAGES="
+kinetis-frankenphp kinetis-frankenphp kinetis-frankenphp/docker/Dockerfile
+kinetis-amphp . kinetis-amphp/Dockerfile
+laravel-octane-frankenphp . laravel-octane-frankenphp/Dockerfile
+symfony-frankenphp symfony-frankenphp
+hyperf-swoole hyperf-swoole
+spiral-roadrunner spiral-roadrunner
+gin gin
+axum axum
+fastapi fastapi
+kinetis-fpm . kinetis-fpm/Dockerfile
+kinetis-roadrunner . kinetis-roadrunner/Dockerfile
+laravel-go laravel-go
+laravel-rust laravel-rust
+laravel laravel
+symfony symfony
+codeigniter codeigniter
+yii2 yii2
+cakephp cakephp
+slim slim
+slim-frankenphp slim-frankenphp
+"
+
+while read -r name context dockerfile; do
+    [ -n "$name" ] || continue
+    sudo docker build -t "kb-${name}" -f "${dockerfile:-${context}/Dockerfile}" "./${context}" > "/tmp/build-${name}.log" 2>&1 &
+done <<EOF
+$IMAGES
+EOF
 wait
 
 echo "Build results:"
-for name in kinetis kinetis-fpm kinetis-roadrunner laravel-octane laravel symfony codeigniter yii2 cakephp slim slim-frankenphp spiral-roadrunner; do
+while read -r name context dockerfile; do
+    [ -n "$name" ] || continue
     if sudo docker image inspect "kb-${name}" >/dev/null 2>&1; then
         echo "  ${name}: OK"
     else
         echo "  ${name}: FAILED — see /tmp/build-${name}.log"
     fi
-done
+done <<EOF
+$IMAGES
+EOF

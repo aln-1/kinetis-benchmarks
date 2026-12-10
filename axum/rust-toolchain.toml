@@ -1,0 +1,5 @@
+[toolchain]
+# Same release as the Dockerfile's builder image, rust:1.100.1-slim-trixie. axum/ and laravel-rust/
+# must stay on the same toolchain: the comparison depends on it.
+channel = "1.100.1"
+profile = "minimal"

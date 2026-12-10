@@ -20,12 +20,12 @@ COPY kinetis-fpm/php-fpm-pool.conf /usr/local/etc/php-fpm.d/zz-pool-tuning.conf
 
 WORKDIR /var/www/html
 
-COPY kinetis/composer.json kinetis/composer.lock ./
+COPY kinetis-frankenphp/composer.json kinetis-frankenphp/composer.lock ./
 RUN composer install --no-dev --no-scripts --no-interaction --no-progress --optimize-autoloader
 
-COPY kinetis/public ./public
-COPY kinetis/src ./src
-COPY kinetis/resources ./resources
+COPY kinetis-frankenphp/public ./public
+COPY kinetis-frankenphp/src ./src
+COPY kinetis-frankenphp/resources ./resources
 
 RUN composer dump-autoload --no-dev --optimize
 

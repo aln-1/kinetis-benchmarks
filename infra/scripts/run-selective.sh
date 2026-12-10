@@ -7,8 +7,8 @@ source ./lib.sh
 
 TARGETS="${TARGETS:-kinetis}"
 TEST_POINTS="${TEST_POINTS:-/queries?queries=20@256}"
-DURATION="${DURATION:-15}"
-WARMUP_DURATION="${WARMUP_DURATION:-5}"
+DURATION="${DURATION:-30}"
+WARMUP_DURATION="${WARMUP_DURATION:-10}"
 THREADS=4
 
 APP_INSTANCE=$(stack_output AppInstanceId)
@@ -16,14 +16,18 @@ APP_IP=$(stack_output AppPrivateIp)
 DB_IP=$(stack_output DbPrivateIp)
 CLIENT_INSTANCE=$(stack_output ClientInstanceId)
 
-KINETIS_THREADS="${KINETIS_THREADS:-$(ssm_run "$APP_INSTANCE" "nproc" 20)}"
-KINETIS_MAX_CONNECTIONS="${KINETIS_MAX_CONNECTIONS:-}"
+# The same sizing contract as run-aws-sweep.sh: APP_CORES = the app
+# instance's nproc, DB_POOL_SIZE from bench_sizing. Each target derives
+# its own workers/pools from these two. For a one-off experiment, EXTRA_ENV
+# is appended to docker run after them, so e.g.
+#   EXTRA_ENV="-e DB_POOL_SIZE=64"
+# overrides one (docker keeps the last -e for a variable).
+bench_sizing "$(ssm_run "$APP_INSTANCE" "nproc" 20 | tr -d '[:space:]')"
 EXTRA_ENV="${EXTRA_ENV:-}"
+echo "APP_CORES=${APP_CORES} DB_POOL_SIZE=${DB_POOL_SIZE}${EXTRA_ENV:+ (EXTRA_ENV: ${EXTRA_ENV})}"
 
 start_framework() {
     local name=$1
-    local extra_env=""
-    [ -n "$KINETIS_MAX_CONNECTIONS" ] && extra_env="-e DB_MAX_CONNECTIONS=${KINETIS_MAX_CONNECTIONS}"
     ssm_run "$APP_INSTANCE" "
         docker stop kb-active >/dev/null 2>&1 || true
         docker rm kb-active >/dev/null 2>&1 || true
@@ -31,7 +35,7 @@ start_framework() {
             --sysctl net.ipv4.ip_local_port_range='1024 65535' --sysctl net.ipv4.tcp_tw_reuse=1 \
             -e DB_CONNECTION=mysql -e DB_HOST=${DB_IP} -e DB_PORT=3306 \
             -e DB_NAME=tfbench -e DB_USER=tfbench -e DB_PASSWORD=tfbench \
-            -e KINETIS_WORKER_THREADS=${KINETIS_THREADS} ${extra_env} ${EXTRA_ENV} \
+            -e APP_CORES=${APP_CORES} -e DB_POOL_SIZE=${DB_POOL_SIZE} ${EXTRA_ENV} \
             kb-${name} >/dev/null
         for i in \$(seq 1 60); do
             curl -sf --connect-timeout 1 --max-time 3 -o /dev/null http://127.0.0.1:8080/plaintext && exit 0

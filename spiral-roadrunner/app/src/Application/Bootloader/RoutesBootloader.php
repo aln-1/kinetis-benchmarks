@@ -13,7 +13,7 @@ use Spiral\Router\Loader\Configurator\RoutingConfigurator;
 
 /**
  * The same six TechEmpower-methodology routes every other target in this
- * suite implements — see kinetis/src/Http/* or slim/src/routes.php for
+ * suite implements — see kinetis-frankenphp/src/Http/* or slim/src/routes.php for
  * the reference contract. Closures rather than controller classes, the
  * same minimal-target style slim/codeigniter already use; DatabaseInterface
  * is resolved once here (framework boot-time DI on defineRoutes() itself

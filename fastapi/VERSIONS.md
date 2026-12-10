@@ -1,0 +1,62 @@
+# fastapi target: pinned versions
+
+Category: **micro framework**. FastAPI on Uvicorn worker processes, with the
+SQLAlchemy 2.x async ORM (declarative models, `AsyncSession`) over the
+`asyncmy` MySQL driver and Jinja2 templates.
+
+All versions were the latest stable releases on 2026-12-09. Python packages
+were looked up in PyPI's JSON API, including the `requires_dist` closure
+evaluated for CPython 3.15 on Linux. Python came from the CPython release
+tags, and the image tag came from docker-library's `library/python` manifest.
+Every compiled package ships `cp315` manylinux wheels for both `x86_64` and
+`aarch64`, so asyncmy works and the aiomysql fallback isn't needed.
+
+| Component | Version | Notes |
+|---|---|---|
+| Python | 3.15.3 | released 2026-12-08 |
+| Base image | `python:3.15.3-slim-trixie` | official, amd64 + arm64v8; pinned by tag (see below) |
+| FastAPI | 0.166.0 | |
+| Starlette | 1.10.0 | |
+| Pydantic | 2.14.4 | pydantic-core 2.50.5 |
+| SQLAlchemy | 2.1.10 | `[asyncmy]` extra -> greenlet 3.5.6 |
+| asyncmy | 0.3.0 | MySQL driver |
+| Uvicorn | 0.56.0 | the server FastAPI's deployment docs use (`fastapi run`, `--workers`) |
+| uvloop | 0.24.0 | `--loop uvloop` |
+| httptools | 0.9.0 | `--http httptools` |
+| Jinja2 | 3.1.6 | MarkupSafe 3.0.4 |
+
+Transitive pins are in `requirements.txt`: annotated-doc 0.0.7,
+annotated-types 0.8.0, anyio 4.16.0, click 8.5.1, h11 0.16.0, idna 3.21,
+opentelemetry-api 1.46.1, typing-extensions 4.16.0 and typing-inspection
+0.4.5. Test-only pins are in `requirements-test.txt`: pytest 9.2.0,
+httpx 0.29.0 and their dependencies.
+
+The base image is pinned by its exact patch tag, not by digest, because the
+registry wasn't reachable when it was pinned. To pin the digest as well, run:
+
+    docker buildx imagetools inspect python:3.15.3-slim-trixie --format '{{json .Manifest.Digest}}'
+
+and change the `FROM` line to `python:3.15.3-slim-trixie@sha256:...`.
+
+## Runtime
+
+    uvicorn app.main:app --host 0.0.0.0 --port 8080 --workers "$APP_CORES" \
+        --loop uvloop --http httptools --no-access-log --log-level warning
+
+- `APP_CORES` sets the worker process count. It defaults to `nproc`, which
+  follows CPU affinity but not a CFS CPU quota, so set it explicitly under
+  `cpus:` limits.
+- `DB_POOL_SIZE` caps the total MySQL connections and defaults to
+  `APP_CORES * 16`. Each worker gets `pool_size = DB_POOL_SIZE // APP_CORES`
+  with `max_overflow = 0`. Startup fails if `DB_POOL_SIZE < APP_CORES`,
+  because a per-process `pool_size` of 0 would mean an unlimited pool.
+- Connections run in autocommit mode, like the PHP targets' PDO default, so
+  each SELECT and UPDATE commits on its own.
+
+## Tests
+
+    cd fastapi
+    python3.15 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
+    .venv/bin/python -m pytest -q
+
+The tests stub the DB session, so they don't need MySQL.

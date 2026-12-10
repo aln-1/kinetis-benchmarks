@@ -54,14 +54,7 @@ json.dump(doc, open(sys.argv[1], "w"))
     return 1
 }
 
-to_ms() {
-    local raw=$1 value unit
-    value=$(echo "$raw" | sed -E 's/[a-zA-Z]+$//')
-    unit=$(echo "$raw" | sed -E 's/^[0-9.]+//')
-    case "$unit" in
-        us) awk "BEGIN { printf \"%.3f\", $value / 1000 }" ;;
-        ms) awk "BEGIN { printf \"%.3f\", $value }" ;;
-        s)  awk "BEGIN { printf \"%.3f\", $value * 1000 }" ;;
-        *)  echo "$value" ;;
-    esac
-}
+# to_ms and the rest of the wrk/wrkx/docker-stats parsing, shared with
+# the local run.sh.
+# shellcheck source=../../scripts/bench-lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/bench-lib.sh"

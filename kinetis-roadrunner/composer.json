@@ -1,6 +1,6 @@
 {
     "name": "kinetis/tfbench-kinetis-roadrunner",
-    "description": "Kinetis's own entry in the cross-framework TechEmpower-methodology benchmark suite, run under RoadRunner instead of FrankenPHP. Same application source as kinetis/, only the runtime dependency and entry-point wiring differ.",
+    "description": "Kinetis's own entry in the cross-framework TechEmpower-methodology benchmark suite, run under RoadRunner instead of FrankenPHP. Same application source as kinetis-frankenphp/, only the runtime dependency and entry-point wiring differ.",
     "type": "project",
     "license": "MIT",
     "authors": [
@@ -10,10 +10,11 @@
     ],
     "require": {
         "php": "^8.4",
-        "kinetis/framework": "^1.5.0",
-        "kinetis/persistence": "^1.2.0",
-        "kinetis/query-builder": "^1.2.0",
-        "kinetis/roadrunner-adapter": "^1.2.0",
+        "kinetis/database-bridge": "^1.6.1",
+        "kinetis/framework": "^1.37.1",
+        "kinetis/persistence": "^1.8.1",
+        "kinetis/query-builder": "^1.8.12",
+        "kinetis/roadrunner-adapter": "^1.4.1",
         "league/plates": "^3.6",
         "psr/http-message": "^2.0"
     },

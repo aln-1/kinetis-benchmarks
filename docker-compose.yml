@@ -6,19 +6,36 @@ x-db-env: &db_env
   DB_PASSWORD: tfbench
   DB_PORT: "3306"
 
+# The harness sizing contract (README, "Sizing contract"): the only two
+# sizing variables a target gets. run.sh exports both (bench_sizing in
+# scripts/bench-lib.sh: APP_CORES = the cpus: "2" limit every app service
+# below has, DB_POOL_SIZE = APP_CORES x 16); the defaults are those same
+# values, for a manual `docker compose up`.
+x-app-sizing: &app_sizing
+  APP_CORES: ${APP_CORES:-2}
+  DB_POOL_SIZE: ${DB_POOL_SIZE:-32}
+
 x-app-sysctls: &app_sysctls
   net.ipv4.ip_local_port_range: "1024 65535"
   net.ipv4.tcp_tw_reuse: "1"
 
 services:
   mysql:
-    image: mysql:8.4
+    image: mysql:8.4.13
     environment:
       MYSQL_DATABASE: tfbench
       MYSQL_USER: tfbench
       MYSQL_PASSWORD: tfbench
       MYSQL_ROOT_PASSWORD: root
-    command: ["--max-connections=1000", "--max-connect-errors=1000000"]
+    # The same server settings as the AWS db instance
+    # (infra/scripts/setup-db.sh): max_connections (MYSQL_MAX_CONNECTIONS
+    # in scripts/bench-lib.sh), and the same durability trade-off — redo
+    # log flushed once a second rather than per commit, no binary log.
+    command:
+      - "--max-connections=1000"
+      - "--max-connect-errors=1000000"
+      - "--innodb-flush-log-at-trx-commit=2"
+      - "--skip-log-bin"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -32,7 +49,7 @@ services:
       retries: 20
 
   migrate:
-    image: mysql:8.4
+    image: mysql:8.4.13
     volumes:
       - ./schema/seed.sql:/seed.sql:ro
     depends_on:
@@ -41,14 +58,13 @@ services:
     entrypoint: ["sh", "-c"]
     command: ["mysql --default-character-set=utf8mb4 -h mysql -u root -proot tfbench < /seed.sql"]
 
-  kinetis:
+  kinetis-frankenphp:
     build:
-      context: kinetis
+      context: kinetis-frankenphp
       dockerfile: docker/Dockerfile
     environment:
-      <<: *db_env
+      <<: [*db_env, *app_sizing]
       APP_ENV: production
-      KINETIS_WORKER_THREADS: "2"
     sysctls: *app_sysctls
     ports:
       - "8081:8080"
@@ -66,14 +82,14 @@ services:
   # unchanged — Kinetis's RuntimeDetector picks the right adapter on its
   # own — so only the Dockerfile, composer.json/composer.lock
   # (kinetis/roadrunner-adapter added) and .rr.yaml differ; src/,
-  # resources/ and public/ are copied straight from kinetis/, not
+  # resources/ and public/ are copied straight from kinetis-frankenphp/, not
   # duplicated.
   kinetis-roadrunner:
     build:
       context: .
       dockerfile: kinetis-roadrunner/Dockerfile
     environment:
-      <<: *db_env
+      <<: [*db_env, *app_sizing]
       APP_ENV: production
     sysctls: *app_sysctls
     ports:
@@ -95,7 +111,7 @@ services:
     build:
       context: spiral-roadrunner
     environment:
-      <<: *db_env
+      <<: [*db_env, *app_sizing]
     sysctls: *app_sysctls
     ports:
       - "8093:8080"
@@ -113,7 +129,7 @@ services:
       context: .
       dockerfile: kinetis-fpm/Dockerfile
     environment:
-      <<: *db_env
+      <<: [*db_env, *app_sizing]
       APP_ENV: production
     sysctls: *app_sysctls
     ports:
@@ -127,12 +143,39 @@ services:
           cpus: "2"
           memory: 2g
 
-  laravel-octane:
+  # The same Kinetis application as kinetis-frankenphp, served by
+  # kinetis/amphp-adapter (amphp/http-server on Revolt with ext-event)
+  # instead of FrankenPHP:
+  # APP_CORES processes, each serving many requests at once with its own
+  # async MySQL pool. As with kinetis-roadrunner, only the Dockerfile,
+  # composer.json/composer.lock (kinetis/amphp-adapter added) and start.sh
+  # live in kinetis-amphp/; src/, resources/ and public/ come from
+  # kinetis-frankenphp/.
+  kinetis-amphp:
     build:
       context: .
-      dockerfile: laravel-octane/Dockerfile
+      dockerfile: kinetis-amphp/Dockerfile
     environment:
-      <<: *db_env
+      <<: [*db_env, *app_sizing]
+      APP_ENV: production
+    sysctls: *app_sysctls
+    ports:
+      - "8100:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+
+  laravel-octane-frankenphp:
+    build:
+      context: .
+      dockerfile: laravel-octane-frankenphp/Dockerfile
+    environment:
+      <<: [*db_env, *app_sizing]
       APP_ENV: production
     sysctls: *app_sysctls
     ports:
@@ -146,10 +189,144 @@ services:
           cpus: "2"
           memory: 2g
 
+  # Symfony on FrankenPHP worker mode through symfony/runtime's native
+  # FrankenPHP runner; Doctrine DBAL (DoctrineBundle) and Twig. A separate
+  # application from symfony/ (the nginx + PHP-FPM target).
+  symfony-frankenphp:
+    build:
+      context: symfony-frankenphp
+    environment:
+      <<: [*db_env, *app_sizing]
+    sysctls: *app_sysctls
+    ports:
+      - "8094:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+
+  # Gin (micro framework) with GORM on go-sql-driver/mysql.
+  gin:
+    build:
+      context: gin
+    environment:
+      <<: [*db_env, *app_sizing]
+    sysctls: *app_sysctls
+    ports:
+      - "8095:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+
+  # Laravel Go (beta) on net/http, with its own ORM on the same
+  # go-sql-driver/mysql version as gin.
+  laravel-go:
+    build:
+      context: laravel-go
+    environment:
+      <<: [*db_env, *app_sizing]
+    sysctls: *app_sysctls
+    ports:
+      - "8096:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+
+  # Axum (micro framework) with Diesel (diesel-async) on mysql_async.
+  axum:
+    build:
+      context: axum
+    environment:
+      <<: [*db_env, *app_sizing]
+    sysctls: *app_sysctls
+    ports:
+      - "8097:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+
+  # Laravel Rust (beta) on the same Axum/Tokio stack and mysql_async
+  # version as axum, with its own ORM and pool.
+  laravel-rust:
+    build:
+      context: laravel-rust
+    environment:
+      <<: [*db_env, *app_sizing]
+    sysctls: *app_sysctls
+    ports:
+      - "8098:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+
+  # FastAPI (micro framework) on Uvicorn workers, SQLAlchemy async ORM on
+  # asyncmy.
+  fastapi:
+    build:
+      context: fastapi
+    environment:
+      <<: [*db_env, *app_sizing]
+    sysctls: *app_sysctls
+    ports:
+      - "8099:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+
+  # Hyperf on Swoole: one Swoole worker per core, each running requests as
+  # coroutines; Hyperf's query builder on hyperf/db-connection's
+  # coroutine pool.
+  hyperf-swoole:
+    build:
+      context: hyperf-swoole
+    environment:
+      <<: [*db_env, *app_sizing]
+    sysctls: *app_sysctls
+    ports:
+      - "8101:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+
   laravel:
     build:
       context: laravel
-    environment: *db_env
+    environment:
+      <<: [*db_env, *app_sizing]
     sysctls: *app_sysctls
     ports:
       - "8082:8080"
@@ -165,7 +342,8 @@ services:
   symfony:
     build:
       context: symfony
-    environment: *db_env
+    environment:
+      <<: [*db_env, *app_sizing]
     sysctls: *app_sysctls
     ports:
       - "8083:8080"
@@ -181,7 +359,8 @@ services:
   codeigniter:
     build:
       context: codeigniter
-    environment: *db_env
+    environment:
+      <<: [*db_env, *app_sizing]
     sysctls: *app_sysctls
     ports:
       - "8084:8080"
@@ -197,7 +376,8 @@ services:
   yii2:
     build:
       context: yii2
-    environment: *db_env
+    environment:
+      <<: [*db_env, *app_sizing]
     sysctls: *app_sysctls
     ports:
       - "8085:8080"
@@ -213,7 +393,8 @@ services:
   cakephp:
     build:
       context: cakephp
-    environment: *db_env
+    environment:
+      <<: [*db_env, *app_sizing]
     sysctls: *app_sysctls
     ports:
       - "8086:8080"
@@ -229,7 +410,8 @@ services:
   slim:
     build:
       context: slim
-    environment: *db_env
+    environment:
+      <<: [*db_env, *app_sizing]
     sysctls: *app_sysctls
     ports:
       - "8087:8080"
@@ -250,8 +432,7 @@ services:
     build:
       context: slim-frankenphp
     environment:
-      <<: *db_env
-      SLIM_WORKER_THREADS: "2"
+      <<: [*db_env, *app_sizing]
     sysctls: *app_sysctls
     ports:
       - "8090:8080"

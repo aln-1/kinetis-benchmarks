@@ -1,6 +1,8 @@
-FROM ghcr.io/roadrunner-server/roadrunner:latest AS roadrunner
+# Pinned, the same as spiral-roadrunner: RoadRunner 3.3.2 by tag and
+# multi-arch index digest, and PHP 8.4.28.
+FROM ghcr.io/roadrunner-server/roadrunner:3.3.2@sha256:2d7d5af0bc7ec1c25db47f18e2ff1c3272d04ed9edfd37514a8815c178389114 AS roadrunner
 
-FROM php:8.4-cli-alpine
+FROM php:8.4.28-cli-alpine
 
 # ext-sockets is a real, hard require of spiral/roadrunner-worker. It
 # compiles fine under Alpine — $PHPIZE_DEPS alone is not enough (a
@@ -24,18 +26,16 @@ RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
 COPY --from=roadrunner /usr/bin/rr /usr/local/bin/rr
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-ENV DB_MAX_CONNECTIONS=12 \
-    DB_WARM_CONNECTIONS=12
-
 WORKDIR /app
 
 COPY kinetis-roadrunner/composer.json kinetis-roadrunner/composer.lock ./
 RUN composer install --no-dev --no-scripts --no-interaction --no-progress --optimize-autoloader
 
-COPY kinetis/public ./public
-COPY kinetis/src ./src
-COPY kinetis/resources ./resources
+COPY kinetis-frankenphp/public ./public
+COPY kinetis-frankenphp/src ./src
+COPY kinetis-frankenphp/resources ./resources
 COPY kinetis-roadrunner/.rr.yaml ./.rr.yaml
+COPY --chmod=755 kinetis-roadrunner/start.sh /app/start.sh
 
 RUN composer dump-autoload --no-dev --optimize
 
@@ -43,4 +43,6 @@ RUN php vendor/bin/kinetis build
 
 EXPOSE 8080
 
-CMD ["rr", "serve", "-c", ".rr.yaml"]
+# Worker count and per-worker DB pool are derived from the harness's
+# APP_CORES and DB_POOL_SIZE (start.sh).
+CMD ["/app/start.sh"]

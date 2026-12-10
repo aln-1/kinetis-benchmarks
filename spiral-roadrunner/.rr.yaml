@@ -10,6 +10,8 @@ server:
 http:
   address: '0.0.0.0:8080'
   pool:
+    # Overridden at start from APP_CORES (start.sh); 2 only applies to a
+    # bare `rr serve` without it.
     num_workers: 2
 
 logs:

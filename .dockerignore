@@ -1,4 +1,4 @@
-# kinetis-fpm/Dockerfile and laravel-octane/Dockerfile use the repo root
+# kinetis-fpm/Dockerfile and laravel-octane-frankenphp/Dockerfile use the repo root
 # as their build context (they COPY a sibling app directory) — everything
 # below is real, unrelated bulk that context has no reason to include.
 .git

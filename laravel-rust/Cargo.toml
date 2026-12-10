@@ -1,0 +1,28 @@
+[package]
+name = "laravel-rust-bench"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# Keep `app` as the library name, as the official starter (github.com/laravel/rust) does.
+[lib]
+name = "app"
+
+[dependencies]
+# The starter enables `database-postgres`, `redis` and `sqs`, and the default `inertia` feature.
+# This benchmark needs only MySQL and the built-in MiniJinja view engine.
+laravel-rust = { version = "=0.3.0", default-features = false, features = ["database-mysql", "minijinja"] }
+mimalloc = "0.1"
+rand = "0.10"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+
+# Identical in axum/Cargo.toml: the two targets differ only in framework code.
+[profile.release]
+lto = "fat"
+codegen-units = 1
