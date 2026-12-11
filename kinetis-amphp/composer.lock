@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6c62f4b0c51e6f116a5d9621c7159a8b",
+    "content-hash": "a282e0aaefe384c872da1763a1620d39",
     "packages": [
         {
             "name": "amphp/amp",
@@ -1156,16 +1156,16 @@
         },
         {
             "name": "kinetis/amphp-adapter",
-            "version": "v1.1.0",
+            "version": "v1.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/kinetis-dev/amphp-adapter.git",
-                "reference": "dea489bbf2b7d5c435805f4cf32b8ea03e813135"
+                "reference": "6fec7923b3351762e9d70a040958c01575ec66d1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kinetis-dev/amphp-adapter/zipball/dea489bbf2b7d5c435805f4cf32b8ea03e813135",
-                "reference": "dea489bbf2b7d5c435805f4cf32b8ea03e813135",
+                "url": "https://api.github.com/repos/kinetis-dev/amphp-adapter/zipball/6fec7923b3351762e9d70a040958c01575ec66d1",
+                "reference": "6fec7923b3351762e9d70a040958c01575ec66d1",
                 "shasum": ""
             },
             "require": {
@@ -1228,10 +1228,10 @@
             "description": "amphp HTTP server runtime for Kinetis: one PHP process serves many requests concurrently on Revolt, with a forking supervisor for multi-core deployments.",
             "support": {
                 "issues": "https://github.com/kinetis-dev/amphp-adapter/issues",
-                "source": "https://github.com/kinetis-dev/amphp-adapter/tree/v1.1.0"
+                "source": "https://github.com/kinetis-dev/amphp-adapter/tree/v1.1.1"
             },
-            "time": "2026-12-11T15:07:58+00:00",
-            "published-time": "2026-12-11T15:24:28+00:00"
+            "time": "2026-12-11T20:59:49+00:00",
+            "published-time": "2026-12-11T21:13:17+00:00"
         },
         {
             "name": "kinetis/database-bridge",
