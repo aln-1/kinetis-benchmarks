@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "96fe831afc19b53052ec57fe72e28de4",
+    "content-hash": "6c62f4b0c51e6f116a5d9621c7159a8b",
     "packages": [
         {
             "name": "amphp/amp",
@@ -1156,16 +1156,16 @@
         },
         {
             "name": "kinetis/amphp-adapter",
-            "version": "v1.0.1",
+            "version": "v1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/kinetis-dev/amphp-adapter.git",
-                "reference": "d6d196e4c023f2b2fcf62efd4de21a94649d7cc9"
+                "reference": "dea489bbf2b7d5c435805f4cf32b8ea03e813135"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kinetis-dev/amphp-adapter/zipball/d6d196e4c023f2b2fcf62efd4de21a94649d7cc9",
-                "reference": "d6d196e4c023f2b2fcf62efd4de21a94649d7cc9",
+                "url": "https://api.github.com/repos/kinetis-dev/amphp-adapter/zipball/dea489bbf2b7d5c435805f4cf32b8ea03e813135",
+                "reference": "dea489bbf2b7d5c435805f4cf32b8ea03e813135",
                 "shasum": ""
             },
             "require": {
@@ -1178,6 +1178,7 @@
                 "amphp/sync": "^2.3.1",
                 "ext-pcntl": "*",
                 "ext-posix": "*",
+                "ext-sockets": "*",
                 "kinetis/framework": "^1.37.1",
                 "league/uri": "^7.10.1",
                 "nyholm/psr7": "^1.8.2",
@@ -1227,10 +1228,10 @@
             "description": "amphp HTTP server runtime for Kinetis: one PHP process serves many requests concurrently on Revolt, with a forking supervisor for multi-core deployments.",
             "support": {
                 "issues": "https://github.com/kinetis-dev/amphp-adapter/issues",
-                "source": "https://github.com/kinetis-dev/amphp-adapter/tree/v1.0.1"
+                "source": "https://github.com/kinetis-dev/amphp-adapter/tree/v1.1.0"
             },
-            "time": "2026-12-10T17:29:51+00:00",
-            "published-time": "2026-12-10T17:44:56+00:00"
+            "time": "2026-12-11T15:07:58+00:00",
+            "published-time": "2026-12-11T15:24:28+00:00"
         },
         {
             "name": "kinetis/database-bridge",
