@@ -10,9 +10,9 @@
     ],
     "require": {
         "php": "^8.4",
-        "kinetis/amphp-adapter": "^1.1.1",
+        "kinetis/amphp-adapter": "^1.2.0",
         "kinetis/database-bridge": "^1.6.1",
-        "kinetis/framework": "^1.37.1",
+        "kinetis/framework": "^1.37.2",
         "kinetis/persistence": "^1.8.1",
         "kinetis/query-builder": "^1.8.12",
         "league/plates": "^3.6",

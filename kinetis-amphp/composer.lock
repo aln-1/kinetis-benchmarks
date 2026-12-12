@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a282e0aaefe384c872da1763a1620d39",
+    "content-hash": "4d1a696d0f218c4ad0949ea0fc7fecd8",
     "packages": [
         {
             "name": "amphp/amp",
@@ -1156,16 +1156,16 @@
         },
         {
             "name": "kinetis/amphp-adapter",
-            "version": "v1.1.1",
+            "version": "v1.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/kinetis-dev/amphp-adapter.git",
-                "reference": "6fec7923b3351762e9d70a040958c01575ec66d1"
+                "reference": "9770114884a9f7bd1ec937b6c3ff85090df6860e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kinetis-dev/amphp-adapter/zipball/6fec7923b3351762e9d70a040958c01575ec66d1",
-                "reference": "6fec7923b3351762e9d70a040958c01575ec66d1",
+                "url": "https://api.github.com/repos/kinetis-dev/amphp-adapter/zipball/9770114884a9f7bd1ec937b6c3ff85090df6860e",
+                "reference": "9770114884a9f7bd1ec937b6c3ff85090df6860e",
                 "shasum": ""
             },
             "require": {
@@ -1179,7 +1179,7 @@
                 "ext-pcntl": "*",
                 "ext-posix": "*",
                 "ext-sockets": "*",
-                "kinetis/framework": "^1.37.1",
+                "kinetis/framework": "^1.37.2",
                 "league/uri": "^7.10.1",
                 "nyholm/psr7": "^1.8.2",
                 "php": ">=8.4 <8.6",
@@ -1228,10 +1228,10 @@
             "description": "amphp HTTP server runtime for Kinetis: one PHP process serves many requests concurrently on Revolt, with a forking supervisor for multi-core deployments.",
             "support": {
                 "issues": "https://github.com/kinetis-dev/amphp-adapter/issues",
-                "source": "https://github.com/kinetis-dev/amphp-adapter/tree/v1.1.1"
+                "source": "https://github.com/kinetis-dev/amphp-adapter/tree/v1.2.0"
             },
-            "time": "2026-12-11T20:59:49+00:00",
-            "published-time": "2026-12-11T21:13:17+00:00"
+            "time": "2026-12-12T12:01:27+00:00",
+            "published-time": "2026-12-12T12:15:30+00:00"
         },
         {
             "name": "kinetis/database-bridge",
@@ -1305,16 +1305,16 @@
         },
         {
             "name": "kinetis/framework",
-            "version": "v1.37.1",
+            "version": "v1.37.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/kinetis-dev/framework.git",
-                "reference": "e7ef2fa3b2e8876cbdc35f3efbc3aee9c04ebed5"
+                "reference": "5015a09dd0e5da7acfbd39b02732b84927e5a67c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kinetis-dev/framework/zipball/e7ef2fa3b2e8876cbdc35f3efbc3aee9c04ebed5",
-                "reference": "e7ef2fa3b2e8876cbdc35f3efbc3aee9c04ebed5",
+                "url": "https://api.github.com/repos/kinetis-dev/framework/zipball/5015a09dd0e5da7acfbd39b02732b84927e5a67c",
+                "reference": "5015a09dd0e5da7acfbd39b02732b84927e5a67c",
                 "shasum": ""
             },
             "require": {
@@ -1368,10 +1368,10 @@
             "description": "The Runtime-Aware PHP Framework",
             "support": {
                 "issues": "https://github.com/kinetis-dev/framework/issues",
-                "source": "https://github.com/kinetis-dev/framework/tree/v1.37.1"
+                "source": "https://github.com/kinetis-dev/framework/tree/v1.37.2"
             },
-            "time": "2026-12-10T17:29:51+00:00",
-            "published-time": "2026-12-10T17:44:27+00:00"
+            "time": "2026-12-12T12:01:27+00:00",
+            "published-time": "2026-12-12T12:15:25+00:00"
         },
         {
             "name": "kinetis/persistence",
