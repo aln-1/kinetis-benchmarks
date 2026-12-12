@@ -283,8 +283,8 @@ services:
           cpus: "2"
           memory: 2g
 
-  # FastAPI (micro framework) on Uvicorn workers, SQLAlchemy async ORM on
-  # asyncmy.
+  # FastAPI (micro framework) on Uvicorn workers, SQLAlchemy Core (no ORM
+  # session) on asyncmy.
   fastapi:
     build:
       context: fastapi

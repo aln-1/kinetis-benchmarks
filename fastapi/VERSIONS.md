@@ -1,8 +1,8 @@
 # fastapi target: pinned versions
 
-Category: **micro framework**. FastAPI on Uvicorn worker processes, with the
-SQLAlchemy 2.x async ORM (declarative models, `AsyncSession`) over the
-`asyncmy` MySQL driver and Jinja2 templates.
+Category: **micro framework**. FastAPI on Uvicorn worker processes, with
+SQLAlchemy 2.x Core on its async engine over the `asyncmy` MySQL driver, and
+Jinja2 templates.
 
 All versions were the latest stable releases on 2026-12-09. Python packages
 were looked up in PyPI's JSON API, including the `requires_dist` closure
@@ -18,7 +18,7 @@ Every compiled package ships `cp315` manylinux wheels for both `x86_64` and
 | FastAPI | 0.166.0 | |
 | Starlette | 1.10.0 | |
 | Pydantic | 2.14.4 | pydantic-core 2.50.5 |
-| SQLAlchemy | 2.1.10 | `[asyncmy]` extra -> greenlet 3.5.6 |
+| SQLAlchemy | 2.1.10 | Core only; `[asyncmy]` extra -> greenlet 3.5.6, which `sqlalchemy.ext.asyncio` requires |
 | asyncmy | 0.3.0 | MySQL driver |
 | Uvicorn | 0.56.0 | the server FastAPI's deployment docs use (`fastapi run`, `--workers`) |
 | uvloop | 0.24.0 | `--loop uvloop` |
@@ -53,10 +53,36 @@ and change the `FROM` line to `python:3.15.3-slim-trixie@sha256:...`.
 - Connections run in autocommit mode, like the PHP targets' PDO default, so
   each SELECT and UPDATE commits on its own.
 
+## Database path
+
+SQLAlchemy Core, not the ORM: `Table` objects for `world` and `fortune`,
+`select()`/`update()` statements built once with bound parameters, and rows
+mapped to plain dicts. There is no `AsyncSession`, identity map or unit of
+work, which matches the weight of the Kinetis query builder (SQL plus a plain
+DTO).
+
+- `/db` and `/fortunes` take one pooled connection (`engine.connect()`) and
+  run one statement.
+- `/queries?queries=N` runs N tasks with `asyncio.gather`. Each task takes
+  its own pooled connection and runs one SELECT, like Kinetis'
+  `concurrently()`.
+- `/updates?queries=N` gathers the N SELECTs the same way, then gathers N
+  single-row `UPDATE world SET randomNumber = ? WHERE id = ?` statements,
+  each on its own connection. Every row costs one SELECT and one UPDATE,
+  always sent, even when the value is unchanged. Nothing is batched or
+  chunked; there is no counterpart to Kinetis' opt-in `KINETIS_UPDATE_FANOUT`.
+- When one request gathers more tasks than the per-process `pool_size`
+  (N goes up to 500), the extra tasks wait in the pool's asyncio queue for a
+  returned connection, up to SQLAlchemy's default `pool_timeout` of 30 s.
+  They don't fail, and the process never opens more than `pool_size`
+  connections.
+
 ## Tests
 
     cd fastapi
     python3.15 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
     .venv/bin/python -m pytest -q
 
-The tests stub the DB session, so they don't need MySQL.
+The tests stub the engine, so they don't need MySQL. They count the
+connections and statements per request and check that the N SELECTs and
+UPDATEs overlap.

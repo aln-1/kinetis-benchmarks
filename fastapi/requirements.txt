@@ -22,7 +22,8 @@ httptools==0.9.0
 click==8.5.1
 h11==0.16.0
 
-# ORM and MySQL driver (the asyncmy extra pulls in greenlet)
+# SQLAlchemy Core and MySQL driver (the asyncmy extra pulls in greenlet,
+# which sqlalchemy.ext.asyncio still needs without the ORM)
 sqlalchemy[asyncmy]==2.1.10
 asyncmy==0.3.0
 greenlet==3.5.6

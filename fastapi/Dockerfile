@@ -4,7 +4,7 @@
 FROM python:3.15.3-slim-trixie@sha256:3d798c82cc312c95993cb79b1b22b02c838fc5fa6f43beb5cffe75d067cadc4e
 
 LABEL org.opencontainers.image.title="fastapi" \
-      org.opencontainers.image.description="FastAPI (micro framework) on Uvicorn workers with SQLAlchemy async ORM + asyncmy"
+      org.opencontainers.image.description="FastAPI (micro framework) on Uvicorn workers with SQLAlchemy Core + asyncmy"
 
 WORKDIR /app
 

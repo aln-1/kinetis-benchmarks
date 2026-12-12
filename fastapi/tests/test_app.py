@@ -1,17 +1,19 @@
-"""Endpoint tests with FastAPI's TestClient and a stubbed DB session.
+"""Endpoint tests with FastAPI's TestClient and a stubbed engine.
 
 Run from fastapi/:  pip install -r requirements-test.txt && python -m pytest -q
-No MySQL is needed: the engine is created lazily and never connects.
+No MySQL is needed: the real engine is created lazily and never connects,
+and the tests swap in a stub that answers the Core statements.
 """
 
 from __future__ import annotations
 
+import asyncio
 import re
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.db import Fortune, World, get_session
+from app import db, main
 from app.main import app
 from app.settings import clamp_queries, sizing_from_env
 
@@ -31,6 +33,12 @@ FORTUNES = [
 ]
 
 
+class _Row:
+    def __init__(self, **values):
+        self.__dict__.update(values)
+        self._values = values
+
+
 class _Result:
     def __init__(self, rows):
         self._rows = rows
@@ -39,45 +47,68 @@ class _Result:
         assert len(self._rows) == 1
         return self._rows[0]
 
-    def all(self):
-        return list(self._rows)
+    def mappings(self):
+        return [dict(row._values) for row in self._rows]
 
 
-class StubSession:
-    """Answers the ORM statements the endpoints issue, and counts them."""
+class StubConnection:
+    def __init__(self, engine):
+        self._engine = engine
 
-    def __init__(self):
-        self.world_selects = 0
-        self.flushes = 0
-        self.commits = 0
+    async def __aenter__(self):
+        engine = self._engine
+        engine.connections += 1
+        engine.open += 1
+        engine.peak_open = max(engine.peak_open, engine.open)
+        return self
 
-    async def scalars(self, statement):
-        entity = statement.column_descriptions[0]["entity"]
-        if entity is World:
-            self.world_selects += 1
-            world_id = statement.whereclause.right.value
-            return _Result([World(id=world_id, random_number=42)])
-        if entity is Fortune:
-            return _Result([Fortune(id=i, message=m) for i, m in FORTUNES])
+    async def __aexit__(self, *exc):
+        self._engine.open -= 1
+
+    async def execute(self, statement, params=None):
+        engine = self._engine
+        # Yield once so gathered tasks interleave, as they would while
+        # waiting on MySQL; a sequential loop would never overlap.
+        await asyncio.sleep(0)
+        if statement is main.SELECT_WORLD:
+            engine.world_selects += 1
+            return _Result([_Row(id=params["world_id"], randomNumber=42)])
+        if statement is main.UPDATE_WORLD:
+            engine.updates.append((params["world_id"], params["random_number"]))
+            return _Result([])
+        if statement is main.SELECT_FORTUNES:
+            engine.fortune_selects += 1
+            return _Result([_Row(id=i, message=m) for i, m in FORTUNES])
         raise AssertionError(f"unexpected statement: {statement}")
 
-    async def flush(self):
-        self.flushes += 1
 
-    async def commit(self):
-        self.commits += 1
+class StubEngine:
+    """Hands out stub connections and counts connections and statements."""
+
+    def __init__(self):
+        self.connections = 0
+        self.open = 0
+        self.peak_open = 0
+        self.world_selects = 0
+        self.fortune_selects = 0
+        self.updates = []
+
+    def connect(self):
+        return StubConnection(self)
+
+    async def dispose(self):
+        pass
 
 
 @pytest.fixture
-def session():
-    stub = StubSession()
-    app.dependency_overrides[get_session] = lambda: stub
-    yield stub
-    app.dependency_overrides.clear()
+def engine(monkeypatch):
+    stub = StubEngine()
+    monkeypatch.setattr(db, "engine", stub)
+    return stub
 
 
 @pytest.fixture
-def client(session):
+def client(engine):
     with TestClient(app) as test_client:
         yield test_client
 
@@ -96,13 +127,14 @@ def test_json(client):
     assert response.headers["content-type"] == "application/json"
 
 
-def test_db(client, session):
+def test_db(client, engine):
     response = client.get("/db")
     assert response.status_code == 200
     body = response.json()
     assert set(body) == {"id", "randomNumber"}
     assert 1 <= body["id"] <= 10000
-    assert session.world_selects == 1
+    assert engine.world_selects == 1
+    assert engine.connections == 1
 
 
 @pytest.mark.parametrize(
@@ -110,24 +142,45 @@ def test_db(client, session):
     [("", 1), ("?queries=0", 1), ("?queries=foo", 1), ("?queries=501", 500),
      ("?queries=-3", 1), ("?queries=20", 20), ("?queries=", 1)],
 )
-def test_queries_clamp(client, session, query, rows):
+def test_queries_clamp(client, engine, query, rows):
     response = client.get(f"/queries{query}")
     assert response.status_code == 200
     body = response.json()
     assert len(body) == rows
     assert all(set(row) == {"id", "randomNumber"} for row in body)
-    assert session.world_selects == rows  # one SELECT per row
+    assert engine.world_selects == rows  # one SELECT per row
+    assert engine.connections == rows  # each on its own pooled connection
+
+
+def test_queries_run_concurrently(client, engine):
+    assert client.get("/queries?queries=20").status_code == 200
+    assert engine.peak_open == 20
 
 
 @pytest.mark.parametrize(("query", "rows"), [("?queries=0", 1), ("?queries=foo", 1), ("?queries=501", 500)])
-def test_updates_clamp_and_one_update_per_row(client, session, query, rows):
+def test_updates_clamp_and_one_update_per_row(client, engine, query, rows):
     response = client.get(f"/updates{query}")
     assert response.status_code == 200
     body = response.json()
     assert len(body) == rows
     assert all(1 <= row["randomNumber"] <= 10000 for row in body)
-    assert session.world_selects == rows
-    assert session.flushes == rows
+    assert engine.world_selects == rows
+    # One UPDATE per row, carrying exactly the values returned, with no
+    # batching and no skipping of unchanged values.
+    assert engine.updates == [(row["id"], row["randomNumber"]) for row in body]
+    assert engine.connections == 2 * rows
+
+
+def test_updates_run_concurrently(client, engine):
+    assert client.get("/updates?queries=20").status_code == 200
+    assert engine.peak_open == 20
+    assert len(engine.updates) == 20
+
+
+def test_fortunes_one_statement(client, engine):
+    assert client.get("/fortunes").status_code == 200
+    assert engine.fortune_selects == 1
+    assert engine.connections == 1
 
 
 def test_fortunes(client):
