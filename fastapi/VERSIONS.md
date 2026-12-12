@@ -19,7 +19,8 @@ Every compiled package ships `cp315` manylinux wheels for both `x86_64` and
 | Starlette | 1.10.0 | |
 | Pydantic | 2.14.4 | pydantic-core 2.50.5 |
 | SQLAlchemy | 2.1.10 | Core only; `[asyncmy]` extra -> greenlet 3.5.6, which `sqlalchemy.ext.asyncio` requires |
-| asyncmy | 0.3.0 | MySQL driver |
+| asyncmy | 0.3.0 | MySQL driver, with `allow_public_key_retrieval` so it can log in to a cold MySQL 8.4 |
+| cryptography | 51.0.1 | cffi 2.1.1, pycparser 3.12; asyncmy needs it for `caching_sha2_password`'s RSA key exchange |
 | Uvicorn | 0.56.0 | the server FastAPI's deployment docs use (`fastapi run`, `--workers`) |
 | uvloop | 0.24.0 | `--loop uvloop` |
 | httptools | 0.9.0 | `--http httptools` |

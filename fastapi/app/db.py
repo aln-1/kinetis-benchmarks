@@ -58,4 +58,8 @@ engine = create_async_engine(
     max_overflow=0,
     isolation_level="AUTOCOMMIT",
     pool_reset_on_return=None,
+    # MySQL 8.4's caching_sha2_password needs an RSA public-key exchange on
+    # a user's first login after the server starts; asyncmy refuses it by
+    # default (error 2061), so a cold server would reject every connection.
+    connect_args={"allow_public_key_retrieval": True},
 )

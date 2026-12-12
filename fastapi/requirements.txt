@@ -27,6 +27,11 @@ h11==0.16.0
 sqlalchemy[asyncmy]==2.1.10
 asyncmy==0.3.0
 greenlet==3.5.6
+# asyncmy needs cryptography for the RSA public-key exchange of MySQL 8.4's
+# caching_sha2_password on a cold server (allow_public_key_retrieval in db.py)
+cryptography==51.0.1
+cffi==2.1.1
+pycparser==3.12
 
 # Templates
 jinja2==3.1.6
