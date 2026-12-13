@@ -15,6 +15,11 @@ RUN apk add --no-cache oniguruma \
     && docker-php-ext-install sockets mysqli pdo_mysql mbstring \
     && apk del $PHPIZE_DEPS linux-headers oniguruma-dev
 
+# Keep Revolt on StreamSelectDriver, its backend here on PHP 8.4: on 8.6
+# without uv/ev/event, revolt/event-loop 1.1.0 picks IoPollDriver instead.
+# DriverFactory reads REVOLT_DRIVER; RoadRunner workers inherit it.
+ENV REVOLT_DRIVER=Revolt\\EventLoop\\Driver\\StreamSelectDriver
+
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && { \
         echo "opcache.enable=1"; \

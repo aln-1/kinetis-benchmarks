@@ -57,11 +57,13 @@ Notes:
   require `php >=8.5 <8.7`.
 - The Kinetis targets outside this table: kinetis-roadrunner runs
   `php:8.6.0-nts-alpine` (kinetis/roadrunner-adapter 1.5.0, RoadRunner
-  3.3.2). kinetis-fpm runs `php:8.5.13-fpm-alpine`, on PHP 8.5 because
-  PHP 8.6 ships no NTS FPM image, and installs from
-  `kinetis-frankenphp/composer.lock` (root constraint `^8.5`). The PHP 8.6
-  images compile neither mbstring nor pecl in, so the Kinetis 8.6 images
-  build mbstring (against oniguruma) and ext-event 4.0.2 (from its
+  3.3.2), with `REVOLT_DRIVER` pinning Revolt to `StreamSelectDriver`,
+  its backend on PHP 8.4: without uv/ev/event, revolt/event-loop 1.1.0
+  would pick `IoPollDriver` on PHP 8.6. kinetis-fpm runs
+  `php:8.5.13-fpm-alpine`, on PHP 8.5 because PHP 8.6 ships no NTS FPM
+  image, and installs from `kinetis-frankenphp/composer.lock` (root
+  constraint `^8.5`). The PHP 8.6 images no longer compile mbstring in
+  and ship no pecl, so the Kinetis 8.6 images build mbstring (against oniguruma) and ext-event 4.0.2 (from its
   checksummed PECL tarball); opcache is built in.
 - fastapi's base image is pinned by tag and digest:
   `python:3.15.3-slim-trixie@sha256:3d798c82cc312c95993cb79b1b22b02c838fc5fa6f43beb5cffe75d067cadc4e`.
