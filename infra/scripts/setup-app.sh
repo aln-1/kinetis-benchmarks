@@ -34,6 +34,7 @@ spiral-roadrunner spiral-roadrunner
 gin gin
 axum axum
 fastapi fastapi
+nestjs nestjs
 kinetis-fpm . kinetis-fpm/Dockerfile
 kinetis-roadrunner . kinetis-roadrunner/Dockerfile
 laravel-go laravel-go

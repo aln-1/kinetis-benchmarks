@@ -1,4 +1,4 @@
-# TechEmpower-methodology benchmark: 5 default PHP runtime targets (plus Kinetis against 6 other PHP frameworks, Go, Rust and Python targets, runnable on demand)
+# TechEmpower-methodology benchmark: 5 default PHP runtime targets (plus Kinetis against 6 other PHP frameworks, Go, Rust, Python and Node.js targets, runnable on demand)
 
 **TL;DR** — looking for the results? They're here:
 [https://kinetis.dev/docs/benchmarks.html](https://kinetis.dev/docs/benchmarks.html).
@@ -78,10 +78,12 @@ spiral-roadrunner/     Spiral on RoadRunner, raw SQL via Cycle's DBAL (also half
 gin/                   Gin + GORM (Go); not in the default set
 axum/                  Axum + Diesel/diesel-async on mysql_async (Rust); not in the default set
 fastapi/               FastAPI on Uvicorn + SQLAlchemy Core (Python); not in the default set
+nestjs/                NestJS on its Fastify adapter, Node.js cluster workers + mysql2; not in
+                       the default set
 laravel-go/            Laravel Go beta (go.laravel.com) on net/http; not in the default set
 laravel-rust/          Laravel Rust beta on the same Axum/Tokio stack as axum; not in the
                        default set
-                       (hyperf-swoole, gin, laravel-go, axum, laravel-rust and fastapi each
+                       (hyperf-swoole, gin, laravel-go, axum, laravel-rust, fastapi and nestjs each
                        have their own VERSIONS.md; VERSIONS.md at the root summarizes the
                        5 default targets and the others it lists)
 laravel/               One full implementation of the six routes per framework,
@@ -211,6 +213,8 @@ per runtime family:
 - **Tokio (Rust)** (`axum`, outside the default set): worker threads = `APP_CORES`.
 - **Python** (`fastapi`, outside the default set): worker processes = `APP_CORES`, DB pool per process =
   `DB_POOL_SIZE / processes`.
+- **Node.js** (`nestjs`, outside the default set): `APP_CORES` `cluster` worker processes, one event
+  loop each, DB pool per process = `floor(DB_POOL_SIZE / APP_CORES)` (the Python rule).
 
 `DB_POOL_SIZE` is held to at most half of MySQL's `max_connections`
 (1000 in both environments, `MYSQL_MAX_CONNECTIONS` in
@@ -277,7 +281,7 @@ family above.
 ### Under the hood
 
 What each of the 5 default targets actually runs, in the harness's order,
-then `kinetis-frankenphp`, `gin`, `axum`, `fastapi`, `laravel-go` and
+then `kinetis-frankenphp`, `gin`, `axum`, `fastapi`, `nestjs`, `laravel-go` and
 `laravel-rust` (all outside the default set), from its own
 `VERSIONS.md`, lock file and image (the same table is in
 [`VERSIONS.md`](VERSIONS.md)):
@@ -293,6 +297,7 @@ then `kinetis-frankenphp`, `gin`, `axum`, `fastapi`, `laravel-go` and
 | gin | Gin v1.12.0 | micro framework | Go `net/http` (Go 1.27.5) | Gin router | GORM v1.31.2 + gorm.io/driver/mysql v1.6.0 (`PrepareStmt: true`) | go-sql-driver/mysql v1.10.1 | `database/sql`: max open = max idle = `DB_POOL_SIZE`, 5-minute idle timeout | Go 1.27.5, goroutine per connection, `GOMAXPROCS = APP_CORES` |
 | axum | axum 0.8.9 | micro framework | hyper 1.13.1 via `axum::serve` | axum `Router` | Diesel 2.4.1 + diesel-async 0.10.1 | mysql_async 0.37.1 | deadpool 0.13.1 (diesel-async), `RecyclingMethod::Fast`, `max_size = DB_POOL_SIZE` | Tokio 1.54.1 multi-thread, `worker_threads = APP_CORES` |
 | fastapi | FastAPI 0.166.0 (Starlette 1.10.0) | micro framework | Uvicorn 0.56.0 with httptools 0.9.0 and uvloop 0.24.0 | Starlette routing | SQLAlchemy 2.1.10 Core (async engine, `select()`/`update()` on `Table`s, no ORM session), N queries gathered concurrently | asyncmy 0.3.0 | SQLAlchemy pool per process, `pool_size = DB_POOL_SIZE // APP_CORES`, `max_overflow = 0` | CPython 3.15.3, `APP_CORES` Uvicorn worker processes, asyncio on uvloop |
+| nestjs | NestJS 12.6.3 (`@nestjs/platform-fastify` 12.6.3) | | Fastify 5.12.8 on Node's `http` (llhttp 9.5.0) | Nest controller decorators (`@Get`) on Fastify's find-my-way 9.10.2 | hand-written SQL in Nest providers, no ORM or query builder; N queries run concurrently (`Promise.all`) | mysql2 3.26.6 (`mysql2/promise`, `pool.execute()` prepared statements) | mysql2 pool per process, `connectionLimit = floor(DB_POOL_SIZE / APP_CORES)` | Node.js 26.15.0 LTS (V8 14.6.202.34, libuv 1.52.1), `APP_CORES` `cluster` worker processes, one event loop each |
 | laravel-go | Laravel Go (`go.laravel.com`) v0.3.0 | beta | Go `net/http` `http.Server` (Go 1.27.5) | Laravel Go routing (`go.laravel.com/routing`) | Laravel Go ORM (`go.laravel.com/model`) on its `go.laravel.com/db` query builder | go-sql-driver/mysql v1.10.1, through `go.laravel.com/db/mysql` | `database/sql`: max open = max idle = `DB_POOL_SIZE`, 5-minute idle timeout | Go 1.27.5, goroutine per connection, `GOMAXPROCS = APP_CORES` |
 | laravel-rust | laravel-rust 0.3.0 | beta | hyper 1.13.1 `http1::Builder`, Laravel's own accept loop (not `axum::serve`) | Laravel `Router`, building an axum 0.8.9 `Router` | Laravel `#[model]` ORM and query builder (laravel-rust-database 0.3.0) | mysql_async 0.37.1 | Laravel's own pool (semaphore + idle list), `max_connections = DB_POOL_SIZE` | Tokio 1.54.1, `TOKIO_WORKER_THREADS = APP_CORES` |
 
@@ -332,10 +337,12 @@ The other PHP dependencies are locked in each target's `composer.lock`
 targets, `symfony-frankenphp/`, `hyperf-swoole/`, `spiral-roadrunner/`).
 `spiral-roadrunner` builds on `php:8.4.28-cli-alpine` and takes `rr` from
 `ghcr.io/roadrunner-server/roadrunner:3.3.2`, pinned by tag and
-multi-arch digest (`sha256:2d7d5af0…389114`). `hyperf-swoole` and the Go, Rust and Python
+multi-arch digest (`sha256:2d7d5af0…389114`). `hyperf-swoole` and the Go, Rust, Python and Node.js
 targets pin their toolchains, base images and dependencies in their own
 `VERSIONS.md`; `fastapi` pins its base image by tag and digest
-(`python:3.15.3-slim-trixie@sha256:3d798c82…cadc4e`). MySQL is
+(`python:3.15.3-slim-trixie@sha256:3d798c82…cadc4e`), and `nestjs` does
+the same (`node:26.15.0-trixie-slim@sha256:d1bc497d…8346818`) and locks its
+npm dependencies in `package-lock.json`. MySQL is
 `mysql:8.4.13` in both environments. Each run's `README.txt` lists the
 base images and the locked version of every direct dependency for the
 targets it ran, read from the checkout it ran from (`run_versions` in
@@ -405,7 +412,7 @@ Symfony, `8084` CodeIgniter, `8085` Yii2, `8086` CakePHP, `8087` Slim,
 `8090` Slim (FrankenPHP worker mode), `8092` Kinetis (RoadRunner), `8093`
 Spiral (RoadRunner), `8094` Symfony (FrankenPHP worker mode), `8095` Gin,
 `8096` Laravel Go, `8097` Axum, `8098` Laravel Rust, `8099` FastAPI, `8100`
-Kinetis (AMPHP), `8101` Hyperf (Swoole).
+Kinetis (AMPHP), `8101` Hyperf (Swoole), `8102` NestJS (Fastify).
 
 `run.sh` sweeps concurrency levels `16, 32, 64, 128, 256` across
 `/json`, `/db`, `/fortunes`, `/plaintext` for every framework, then

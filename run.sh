@@ -18,7 +18,7 @@ DEFAULT_TARGETS=(
 )
 
 # Every other service in docker-compose.yml (kinetis-frankenphp:8081
-# gin:8095 axum:8097 fastapi:8099 laravel:8082 symfony:8083
+# gin:8095 axum:8097 fastapi:8099 nestjs:8102 laravel:8082 symfony:8083
 # codeigniter:8084 yii2:8085 cakephp:8086 slim:8087 kinetis-fpm:8088
 # slim-frankenphp:8090 kinetis-roadrunner:8092 laravel-go:8096
 # laravel-rust:8098)

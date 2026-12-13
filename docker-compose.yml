@@ -302,6 +302,26 @@ services:
           cpus: "2"
           memory: 2g
 
+  # NestJS on the Fastify platform adapter: Node.js cluster with APP_CORES
+  # worker processes, one event loop each, and a mysql2 pool per worker
+  # (hand-written prepared SQL, no ORM).
+  nestjs:
+    build:
+      context: nestjs
+    environment:
+      <<: [*db_env, *app_sizing]
+    sysctls: *app_sysctls
+    ports:
+      - "8102:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+
   # Hyperf on Swoole: one Swoole worker per core, each running requests as
   # coroutines; Hyperf's query builder on hyperf/db-connection's
   # coroutine pool.
