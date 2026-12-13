@@ -56,11 +56,13 @@ skip_target() {
 }
 
 # Directory with a target's dependency manifests, for target_versions:
-# laravel-octane-frankenphp builds laravel/'s source unmodified; every
+# laravel-octane-frankenphp builds laravel/'s source unmodified and
+# kinetis-fpm installs kinetis-frankenphp/'s composer.json/lock; every
 # other target builds its own directory.
 target_source_dir() {
     case "$1" in
         laravel-octane-frankenphp) echo laravel ;;
+        kinetis-fpm) echo kinetis-frankenphp ;;
         *) echo "$1" ;;
     esac
 }

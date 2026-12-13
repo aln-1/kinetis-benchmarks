@@ -10,12 +10,12 @@ image. Those files are the source of truth; this is a summary.
 
 | Target | Framework / version | Label | HTTP layer | Router | DB layer (ORM / query builder) | MySQL driver / version | Pool | Runtime / worker model |
 |---|---|---|---|---|---|---|---|---|
-| kinetis-amphp | kinetis/framework 1.37.1 (kinetis/amphp-adapter 1.0.1) | | amphp/http-server 3.4.10 on Revolt (revolt/event-loop 1.1.0, ext-event backend) | Kinetis attribute routes (`#[Get]`) | kinetis/query-builder 1.8.12 over kinetis/persistence 1.8.1 (kinetis/database-bridge 1.6.1) | mysqli native async (`MYSQLI_ASYNC`, mysqlnd), PHP 8.5.13 | one async pool per process, `floor(DB_POOL_SIZE / APP_CORES)` connections each, opened at boot | PHP 8.5.13 NTS CLI, `APP_CORES` processes, each serving many requests at once on its event loop |
+| kinetis-amphp | kinetis/framework 1.38.0 (kinetis/amphp-adapter 1.3.0) | | amphp/http-server 3.4.10 on Revolt (revolt/event-loop 1.1.0, ext-event 4.0.2 backend) | Kinetis attribute routes (`#[Get]`) | kinetis/query-builder 1.9.0 over kinetis/persistence 1.9.0 (kinetis/database-bridge 1.7.0) | mysqli native async (`MYSQLI_ASYNC`, mysqlnd), PHP 8.6.0 | one async pool per process, `floor(DB_POOL_SIZE / APP_CORES)` connections each, opened at boot | PHP 8.6.0 NTS CLI, `APP_CORES` processes, each serving many requests at once on its event loop |
 | laravel-octane-frankenphp | laravel/framework 13.46.0, laravel/octane 2.27.0 | | FrankenPHP 1.14.1 (Caddy 2.11.9) via Octane | Laravel router | Laravel query builder (`DB::table()`, no Eloquent models) | pdo_mysql (mysqlnd), PHP 8.5.13 | one connection per worker | PHP 8.5.13 ZTS, `ceil(2.5 × APP_CORES)` Octane workers, one request at a time each |
 | symfony-frankenphp | Symfony 8.2.0 (symfony/runtime 8.2.0 native FrankenPHP runner) | | FrankenPHP 1.14.1 (Caddy 2.11.9), worker mode | Symfony routing 8.2.0 (attributes) | Doctrine DBAL 4.6.0 via DoctrineBundle 3.4.2 (no ORM entities) | pdo_mysql (mysqlnd), PHP 8.5.13 | one connection per worker | PHP 8.5.13 ZTS, `ceil(2.5 × APP_CORES)` worker threads, one request at a time each |
 | hyperf-swoole | hyperf/framework 3.2.0 (hyperf/http-server 3.2.0) | | Swoole 6.3.1 HTTP server (`SWOOLE_PROCESS`, reactor threads = `APP_CORES`) | Hyperf router (`config/routes.php`, nikic/fast-route 1.4.0) | Hyperf query builder (`Db::table()`, hyperf/database 3.2.7, no models) via hyperf/db-connection 3.2.0 | pdo_mysql (mysqlnd) under Swoole's coroutine hooks, PHP 8.5.13 | hyperf/pool 3.2.1, one pool per worker, `max_connections = floor(DB_POOL_SIZE / workers)` | PHP 8.5.13 NTS CLI, `APP_CORES` Swoole worker processes, coroutine per request |
 | spiral-roadrunner | spiral/framework 3.19.0 (spiral/roadrunner-bridge 3.8.0) | | RoadRunner 3.3.2 (`rr serve`, image pinned by tag and digest), spiral/roadrunner-http 3.6.0 | Spiral router (`RoutingConfigurator`) | Cycle DBAL (cycle/database 2.24.0 via spiral/cycle-bridge 2.13.0), raw SQL, no ORM entities | pdo_mysql (mysqlnd), PHP 8.4.28 | one connection per worker | PHP 8.4.28 NTS CLI, `ceil(2.5 × APP_CORES)` RoadRunner workers (`http.pool.num_workers`), one request at a time each |
-| kinetis-frankenphp | kinetis/framework 1.37.1 | | FrankenPHP 1.14.1 (Caddy 2.11.9), worker mode | Kinetis attribute routes (`#[Get]`) | kinetis/query-builder 1.8.12 over kinetis/persistence 1.8.1 (kinetis/database-bridge 1.6.1) | mysqli native async (`MYSQLI_ASYNC`, mysqlnd), PHP 8.5.13 | one pool per worker, `floor(DB_POOL_SIZE / workers)` connections each, opened at boot | PHP 8.5.13 ZTS, `ceil(2.5 × APP_CORES)` worker threads, one request at a time each; Fiber fan-out within a request |
+| kinetis-frankenphp | kinetis/framework 1.38.0 | | FrankenPHP 1.14.1 (Caddy 2.11.9), worker mode | Kinetis attribute routes (`#[Get]`) | kinetis/query-builder 1.9.0 over kinetis/persistence 1.9.0 (kinetis/database-bridge 1.7.0) | mysqli native async (`MYSQLI_ASYNC`, mysqlnd), PHP 8.6.0 | one pool per worker, `floor(DB_POOL_SIZE / workers)` connections each, opened at boot | PHP 8.6.0 ZTS, `ceil(2.5 × APP_CORES)` worker threads, one request at a time each; Fiber fan-out within a request |
 | gin | Gin v1.12.0 | micro framework | Go `net/http` (Go 1.27.5) | Gin router | GORM v1.31.2 + gorm.io/driver/mysql v1.6.0 (`PrepareStmt: true`) | go-sql-driver/mysql v1.10.1 | `database/sql`: max open = max idle = `DB_POOL_SIZE`, 5-minute idle timeout | Go 1.27.5, goroutine per connection, `GOMAXPROCS = APP_CORES` |
 | axum | axum 0.8.9 | micro framework | hyper 1.13.1 via `axum::serve` | axum `Router` | Diesel 2.4.1 + diesel-async 0.10.1 | mysql_async 0.37.1 | deadpool 0.13.1 (diesel-async), `RecyclingMethod::Fast`, `max_size = DB_POOL_SIZE` | Tokio 1.54.1 multi-thread, `worker_threads = APP_CORES` |
 | fastapi | FastAPI 0.166.0 (Starlette 1.10.0) | micro framework | Uvicorn 0.56.0 with httptools 0.9.0 and uvloop 0.24.0 | Starlette routing | SQLAlchemy 2.1.10 Core (async engine, `select()`/`update()` on `Table`s, no ORM session), N queries gathered concurrently | asyncmy 0.3.0 | SQLAlchemy pool per process, `pool_size = DB_POOL_SIZE // APP_CORES`, `max_overflow = 0` | CPython 3.15.3, `APP_CORES` Uvicorn worker processes, asyncio on uvloop |
@@ -42,16 +42,27 @@ Notes:
   locally, 20 on the 8-vCPU AWS app instance) with no max-requests
   recycling.
 - kinetis-amphp is the kinetis-frankenphp application (same `src/`, `public/`,
-  `resources/`) served by kinetis/amphp-adapter 1.0.1 instead of
+  `resources/`) served by kinetis/amphp-adapter 1.3.0 instead of
   FrankenPHP: `APP_CORES` processes forked by the adapter's supervisor,
   each serving many requests at once on a Revolt loop with the ext-event
-  backend, and one async MySQL pool per process of `floor(DB_POOL_SIZE /
+  4.0.2 backend, and one async MySQL pool per process of `floor(DB_POOL_SIZE /
   APP_CORES)` connections (16 locally, 16 on AWS). Its base image is
-  `php:8.5.13-cli-trixie` (NTS) with `opcache.enable_cli=1`; its versions
+  `php:8.6.0-nts-trixie` (NTS) with `opcache.enable_cli=1`; its versions
   are locked in `kinetis-amphp/composer.lock`.
-- FrankenPHP is pinned to `dunglas/frankenphp:1.14.1-php8.5-trixie`
-  (PHP 8.5.13). PHP 8.6 exists, and is FrankenPHP 1.14's default, but isn't
-  used: the latest Kinetis releases require `php >=8.4 <8.6`.
+- The default FrankenPHP targets are pinned to
+  `dunglas/frankenphp:1.14.1-php8.5-trixie` (PHP 8.5.13); PHP 8.6 is
+  FrankenPHP 1.14's default, so the PHP line is pinned explicitly.
+  kinetis-frankenphp uses `dunglas/frankenphp:1.14.1-php8.6-trixie` (PHP
+  8.6.0, ZTS): the latest Kinetis releases (kinetis/framework 1.38.0)
+  require `php >=8.5 <8.7`.
+- The Kinetis targets outside this table: kinetis-roadrunner runs
+  `php:8.6.0-nts-alpine` (kinetis/roadrunner-adapter 1.5.0, RoadRunner
+  3.3.2). kinetis-fpm runs `php:8.5.13-fpm-alpine`, on PHP 8.5 because
+  PHP 8.6 ships no NTS FPM image, and installs from
+  `kinetis-frankenphp/composer.lock` (root constraint `^8.5`). The PHP 8.6
+  images compile neither mbstring nor pecl in, so the Kinetis 8.6 images
+  build mbstring (against oniguruma) and ext-event 4.0.2 (from its
+  checksummed PECL tarball); opcache is built in.
 - fastapi's base image is pinned by tag and digest:
   `python:3.15.3-slim-trixie@sha256:3d798c82cc312c95993cb79b1b22b02c838fc5fa6f43beb5cffe75d067cadc4e`.
 - nestjs runs like fastapi and kinetis-amphp: `APP_CORES` processes (a Node
