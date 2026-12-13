@@ -1,15 +1,19 @@
 # Pinned, the same as spiral-roadrunner: RoadRunner 3.3.2 by tag and
-# multi-arch index digest, and PHP 8.4.28.
+# multi-arch index digest. PHP is 8.6.0 (NTS), unlike spiral-roadrunner.
 FROM ghcr.io/roadrunner-server/roadrunner:3.3.2@sha256:2d7d5af0bc7ec1c25db47f18e2ff1c3272d04ed9edfd37514a8815c178389114 AS roadrunner
 
-FROM php:8.4.28-cli-alpine
+FROM php:8.6.0-nts-alpine
 
 # ext-sockets is a real, hard require of spiral/roadrunner-worker. It
 # compiles fine under Alpine — $PHPIZE_DEPS alone is not enough (a
 # missing linux/sock_diag.h), but adding linux-headers closes the gap.
-RUN apk add --no-cache $PHPIZE_DEPS linux-headers \
-    && docker-php-ext-install sockets mysqli pdo_mysql opcache \
-    && apk del $PHPIZE_DEPS linux-headers
+# The PHP 8.6 images build opcache in but no longer compile mbstring in
+# (kinetis/framework requires it): oniguruma stays for the runtime, its
+# -dev package goes with the build deps.
+RUN apk add --no-cache oniguruma \
+    && apk add --no-cache $PHPIZE_DEPS linux-headers oniguruma-dev \
+    && docker-php-ext-install sockets mysqli pdo_mysql mbstring \
+    && apk del $PHPIZE_DEPS linux-headers oniguruma-dev
 
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && { \

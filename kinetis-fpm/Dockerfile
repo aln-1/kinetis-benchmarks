@@ -1,7 +1,10 @@
-FROM php:8.4-fpm-alpine
+# PHP 8.5, not 8.6 like the other Kinetis targets: PHP 8.6 ships no NTS
+# FPM image. Installs from kinetis-frankenphp's composer.json/lock, whose
+# php constraint is ^8.5 for that reason. opcache and mbstring are built in.
+FROM php:8.5.13-fpm-alpine
 
 RUN apk add --no-cache nginx bash curl unzip \
-    && docker-php-ext-install pdo_mysql opcache
+    && docker-php-ext-install pdo_mysql
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \

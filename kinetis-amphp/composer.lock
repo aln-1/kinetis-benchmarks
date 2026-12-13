@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4d1a696d0f218c4ad0949ea0fc7fecd8",
+    "content-hash": "02d8734941469ec220313a4f00ef9c5d",
     "packages": [
         {
             "name": "amphp/amp",
@@ -1156,53 +1156,53 @@
         },
         {
             "name": "kinetis/amphp-adapter",
-            "version": "v1.2.0",
+            "version": "v1.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/kinetis-dev/amphp-adapter.git",
-                "reference": "9770114884a9f7bd1ec937b6c3ff85090df6860e"
+                "reference": "d7dc3e3a48730be1d93ccde263648f824e8ce25b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kinetis-dev/amphp-adapter/zipball/9770114884a9f7bd1ec937b6c3ff85090df6860e",
-                "reference": "9770114884a9f7bd1ec937b6c3ff85090df6860e",
+                "url": "https://api.github.com/repos/kinetis-dev/amphp-adapter/zipball/d7dc3e3a48730be1d93ccde263648f824e8ce25b",
+                "reference": "d7dc3e3a48730be1d93ccde263648f824e8ce25b",
                 "shasum": ""
             },
             "require": {
                 "amphp/amp": "^3.1.3",
-                "amphp/byte-stream": "^2.1.2",
+                "amphp/byte-stream": "^2.1.4",
                 "amphp/http": "^2.1.2",
                 "amphp/http-server": "^3.4.10",
                 "amphp/pipeline": "^1.2.7",
-                "amphp/socket": "^2.4.0",
+                "amphp/socket": "^2.4.2",
                 "amphp/sync": "^2.3.1",
                 "ext-pcntl": "*",
                 "ext-posix": "*",
                 "ext-sockets": "*",
-                "kinetis/framework": "^1.37.2",
+                "kinetis/framework": "^1.38.0",
                 "league/uri": "^7.10.1",
-                "nyholm/psr7": "^1.8.2",
-                "php": ">=8.4 <8.6",
+                "nyholm/psr7": "^1.8.3",
+                "php": ">=8.5 <8.7",
                 "psr/http-message": "^2.0",
                 "psr/log": "^3.0.2",
-                "revolt/event-loop": "^1.0.9"
+                "revolt/event-loop": "^1.1.0"
             },
             "require-dev": {
                 "infection/infection": "^0.35.15",
-                "kinetis/auth": "^1.3.10",
-                "kinetis/database-bridge": "^1.6.1",
-                "kinetis/i18n": "^1.1.3",
-                "kinetis/orm": "^1.18.3",
-                "kinetis/persistence": "^1.8.1",
-                "kinetis/query-builder": "^1.8.12",
-                "kinetis/revolt-http-client": "^1.9.8",
-                "kinetis/telemetry": "^1.7.9",
+                "kinetis/auth": "^1.4.0",
+                "kinetis/database-bridge": "^1.7.0",
+                "kinetis/i18n": "^1.2.0",
+                "kinetis/orm": "^1.19.0",
+                "kinetis/persistence": "^1.9.0",
+                "kinetis/query-builder": "^1.9.0",
+                "kinetis/revolt-http-client": "^1.10.0",
+                "kinetis/telemetry": "^1.8.0",
                 "phpstan/phpstan": "^2.4.0",
-                "phpunit/phpunit": "^13.5.1",
-                "vimeo/psalm": "^7.35.0"
+                "phpunit/phpunit": "^13.5.2",
+                "vimeo/psalm": "^7.38.0"
             },
             "suggest": {
-                "ext-event": "Revolt's OS-native event-loop backend. Without it the stream_select() driver cannot watch a descriptor numbered 1024 or above, which a process holding APP_MAX_CONNECTIONS client connections and its database pool passes."
+                "ext-event": "Revolt's OS-native event-loop backend. Required on PHP 8.5, where without it the stream_select() driver cannot watch a descriptor numbered 1024 or above, which a process holding APP_MAX_CONNECTIONS client connections and its database pool passes. On PHP 8.6, Revolt's built-in polling driver lifts that ceiling without an extension."
             },
             "bin": [
                 "bin/kinetis-amphp"
@@ -1228,29 +1228,29 @@
             "description": "amphp HTTP server runtime for Kinetis: one PHP process serves many requests concurrently on Revolt, with a forking supervisor for multi-core deployments.",
             "support": {
                 "issues": "https://github.com/kinetis-dev/amphp-adapter/issues",
-                "source": "https://github.com/kinetis-dev/amphp-adapter/tree/v1.2.0"
+                "source": "https://github.com/kinetis-dev/amphp-adapter/tree/v1.3.0"
             },
-            "time": "2026-12-12T12:01:27+00:00",
-            "published-time": "2026-12-12T12:15:30+00:00"
+            "time": "2026-12-13T17:21:09+00:00",
+            "published-time": "2026-12-13T17:37:48+00:00"
         },
         {
             "name": "kinetis/database-bridge",
-            "version": "v1.6.1",
+            "version": "v1.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/kinetis-dev/database-bridge.git",
-                "reference": "bcf50dc78cdb9959fc88c8ed21ab20e7003edf33"
+                "reference": "00b93f120cd169813a5b3afcbdf805bd76160a52"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kinetis-dev/database-bridge/zipball/bcf50dc78cdb9959fc88c8ed21ab20e7003edf33",
-                "reference": "bcf50dc78cdb9959fc88c8ed21ab20e7003edf33",
+                "url": "https://api.github.com/repos/kinetis-dev/database-bridge/zipball/00b93f120cd169813a5b3afcbdf805bd76160a52",
+                "reference": "00b93f120cd169813a5b3afcbdf805bd76160a52",
                 "shasum": ""
             },
             "require": {
-                "kinetis/framework": "^1.37.1",
-                "kinetis/persistence": "^1.8.1",
-                "php": ">=8.4 <8.6",
+                "kinetis/framework": "^1.38.0",
+                "kinetis/persistence": "^1.9.0",
+                "php": ">=8.5 <8.7",
                 "psr/event-dispatcher": "^1.0.0",
                 "psr/log": "^3.0.2"
             },
@@ -1259,15 +1259,15 @@
             },
             "require-dev": {
                 "infection/infection": "^0.35.15",
-                "kinetis/mcp": "^1.11.1",
-                "kinetis/mcp-protocol": "^1.1.9",
-                "kinetis/orm": "^1.18.3",
-                "kinetis/query-builder": "^1.8.12",
-                "kinetis/queue": "^1.10.8",
-                "nyholm/psr7": "^1.8.2",
+                "kinetis/mcp": "^1.12.0",
+                "kinetis/mcp-protocol": "^1.2.0",
+                "kinetis/orm": "^1.19.0",
+                "kinetis/query-builder": "^1.9.0",
+                "kinetis/queue": "^1.11.0",
+                "nyholm/psr7": "^1.8.3",
                 "phpstan/phpstan": "^2.4.0",
-                "phpunit/phpunit": "^13.5.1",
-                "vimeo/psalm": "^7.35.0"
+                "phpunit/phpunit": "^13.5.2",
+                "vimeo/psalm": "^7.38.0"
             },
             "suggest": {
                 "kinetis/migrations": "Migration runner and migrate commands, connecting through this package's connection policy.",
@@ -1298,48 +1298,49 @@
             "description": "Kinetis wiring for kinetis/persistence and kinetis/orm: DB_* connection configuration and a db.<name> binding for every configured connection, closed with the application scope, SQL spans through Kinetis telemetry, a lazy request-scoped TransactionGuard whose cleanup is registered once a scope resolves it, and, with kinetis/orm installed, AOT-compiled entity metadata, an ORM factory for every connection an entity names and a lazy request-scoped registry of entity managers.",
             "support": {
                 "issues": "https://github.com/kinetis-dev/database-bridge/issues",
-                "source": "https://github.com/kinetis-dev/database-bridge/tree/v1.6.1"
+                "source": "https://github.com/kinetis-dev/database-bridge/tree/v1.7.0"
             },
-            "time": "2026-12-10T17:29:51+00:00",
-            "published-time": "2026-12-10T17:46:20+00:00"
+            "time": "2026-12-13T17:21:09+00:00",
+            "published-time": "2026-12-13T17:38:57+00:00"
         },
         {
             "name": "kinetis/framework",
-            "version": "v1.37.2",
+            "version": "v1.38.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/kinetis-dev/framework.git",
-                "reference": "5015a09dd0e5da7acfbd39b02732b84927e5a67c"
+                "reference": "23503e9315a3e77951ba081efb43fc9f866135e9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kinetis-dev/framework/zipball/5015a09dd0e5da7acfbd39b02732b84927e5a67c",
-                "reference": "5015a09dd0e5da7acfbd39b02732b84927e5a67c",
+                "url": "https://api.github.com/repos/kinetis-dev/framework/zipball/23503e9315a3e77951ba081efb43fc9f866135e9",
+                "reference": "23503e9315a3e77951ba081efb43fc9f866135e9",
                 "shasum": ""
             },
             "require": {
                 "ext-fileinfo": "*",
-                "nyholm/psr7": "^1.8.2",
+                "ext-mbstring": "*",
+                "nyholm/psr7": "^1.8.3",
                 "nyholm/psr7-server": "^1.1.0",
-                "php": ">=8.4 <8.6",
+                "php": ">=8.5 <8.7",
                 "psr/container": "^2.0.2",
                 "psr/event-dispatcher": "^1.0.0",
                 "psr/http-message": "^2.0",
                 "psr/http-server-middleware": "^1.0.2",
                 "psr/log": "^3.0.2",
                 "psr/simple-cache": "^3.0.0",
-                "revolt/event-loop": "^1.0.9",
-                "vlucas/phpdotenv": "^5.6.4"
+                "revolt/event-loop": "^1.1.0",
+                "vlucas/phpdotenv": "^5.8.1"
             },
             "require-dev": {
                 "infection/infection": "^0.35.15",
-                "nikic/php-parser": "^5.8.0",
+                "nikic/php-parser": "^5.10.0",
                 "phpstan/phpstan": "^2.4.0",
-                "phpunit/phpunit": "^13.5.1",
-                "vimeo/psalm": "^7.35.0"
+                "phpunit/phpunit": "^13.5.2",
+                "vimeo/psalm": "^7.38.0"
             },
             "suggest": {
-                "ext-event": "An OS-native Revolt event-loop backend (epoll), removing select()'s 1024 fd-number ceiling. Needed under the amphp runtime, whose loop watches every client connection, and when the loop watches real sockets (native Postgres driver, Redis, HTTP client) in a FrankenPHP worker process; a MySQL-only FrankenPHP deployment does not need it. ext-uv/ext-ev work equally."
+                "ext-event": "An OS-native Revolt event-loop backend (epoll). Required on PHP 8.5 to lift select()'s 1024 fd-number ceiling under the amphp runtime, whose loop watches every client connection, and when the loop watches real sockets (native Postgres driver, Redis, HTTP client) in a FrankenPHP worker process; a MySQL-only FrankenPHP deployment does not need it. On PHP 8.6, Revolt's built-in polling driver lifts the ceiling without an extension. ext-uv/ext-ev work equally."
             },
             "bin": [
                 "bin/kinetis"
@@ -1368,39 +1369,39 @@
             "description": "The Runtime-Aware PHP Framework",
             "support": {
                 "issues": "https://github.com/kinetis-dev/framework/issues",
-                "source": "https://github.com/kinetis-dev/framework/tree/v1.37.2"
+                "source": "https://github.com/kinetis-dev/framework/tree/v1.38.0"
             },
-            "time": "2026-12-12T12:01:27+00:00",
-            "published-time": "2026-12-12T12:15:25+00:00"
+            "time": "2026-12-13T17:21:09+00:00",
+            "published-time": "2026-12-13T17:37:24+00:00"
         },
         {
             "name": "kinetis/persistence",
-            "version": "v1.8.1",
+            "version": "v1.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/kinetis-dev/persistence.git",
-                "reference": "244ab514bef0e2a0d66ee3a053d65278b3467fcd"
+                "reference": "6b125b279516b1c2fc3316297fa5ddcc72a1a47a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kinetis-dev/persistence/zipball/244ab514bef0e2a0d66ee3a053d65278b3467fcd",
-                "reference": "244ab514bef0e2a0d66ee3a053d65278b3467fcd",
+                "url": "https://api.github.com/repos/kinetis-dev/persistence/zipball/6b125b279516b1c2fc3316297fa5ddcc72a1a47a",
+                "reference": "6b125b279516b1c2fc3316297fa5ddcc72a1a47a",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.4 <8.6",
+                "php": ">=8.5 <8.7",
                 "psr/log": "^3.0.2",
-                "revolt/event-loop": "^1.0.9"
+                "revolt/event-loop": "^1.1.0"
             },
             "conflict": {
                 "kinetis/orm": "<1.17.0"
             },
             "require-dev": {
                 "infection/infection": "^0.35.15",
-                "kinetis/framework": "^1.37.1",
+                "kinetis/framework": "^1.38.0",
                 "phpstan/phpstan": "^2.4.0",
-                "phpunit/phpunit": "^13.5.1",
-                "vimeo/psalm": "^7.35.0"
+                "phpunit/phpunit": "^13.5.2",
+                "vimeo/psalm": "^7.38.0"
             },
             "suggest": {
                 "ext-mysqli": "Needed by the native MySQL driver (Kinetis\\Persistence\\Driver\\MysqliAsyncClient), the auto driver's choice under the amphp runtime, FrankenPHP worker mode and RoadRunner.",
@@ -1427,35 +1428,35 @@
             "description": "Runtime-matched MySQL and Postgres clients (mysqli async, ext-pgsql async, PDO) built from a neutral connection definition, with a transaction safety net and injectable SQL instrumentation. Usable standalone; kinetis/database-bridge wires it into Kinetis.",
             "support": {
                 "issues": "https://github.com/kinetis-dev/persistence/issues",
-                "source": "https://github.com/kinetis-dev/persistence/tree/v1.8.1"
+                "source": "https://github.com/kinetis-dev/persistence/tree/v1.9.0"
             },
-            "time": "2026-12-10T17:29:51+00:00",
-            "published-time": "2026-12-10T17:44:40+00:00"
+            "time": "2026-12-13T17:21:09+00:00",
+            "published-time": "2026-12-13T17:37:33+00:00"
         },
         {
             "name": "kinetis/query-builder",
-            "version": "v1.8.12",
+            "version": "v1.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/kinetis-dev/query-builder.git",
-                "reference": "61265839686b218f66e3118a7113ff04a133a01f"
+                "reference": "970587e1358a867fbb5c6400bdbf5739cbbb4b2f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kinetis-dev/query-builder/zipball/61265839686b218f66e3118a7113ff04a133a01f",
-                "reference": "61265839686b218f66e3118a7113ff04a133a01f",
+                "url": "https://api.github.com/repos/kinetis-dev/query-builder/zipball/970587e1358a867fbb5c6400bdbf5739cbbb4b2f",
+                "reference": "970587e1358a867fbb5c6400bdbf5739cbbb4b2f",
                 "shasum": ""
             },
             "require": {
-                "kinetis/persistence": "^1.8.1",
-                "php": ">=8.4 <8.6"
+                "kinetis/persistence": "^1.9.0",
+                "php": ">=8.5 <8.7"
             },
             "require-dev": {
                 "infection/infection": "^0.35.15",
-                "kinetis/framework": "^1.37.1",
+                "kinetis/framework": "^1.38.0",
                 "phpstan/phpstan": "^2.4.0",
-                "phpunit/phpunit": "^13.5.1",
-                "vimeo/psalm": "^7.35.0"
+                "phpunit/phpunit": "^13.5.2",
+                "vimeo/psalm": "^7.38.0"
             },
             "type": "library",
             "extra": {
@@ -1478,10 +1479,10 @@
             "description": "A thin, parameterized SQL query builder over kinetis/persistence's MySQL and Postgres drivers, with portable row-to-DTO mapping and pagination envelopes. Usable standalone. Not an ORM: no relationships, no migrations, no change-tracking.",
             "support": {
                 "issues": "https://github.com/kinetis-dev/query-builder/issues",
-                "source": "https://github.com/kinetis-dev/query-builder/tree/v1.8.12"
+                "source": "https://github.com/kinetis-dev/query-builder/tree/v1.9.0"
             },
-            "time": "2026-12-10T17:29:51+00:00",
-            "published-time": "2026-12-10T17:46:29+00:00"
+            "time": "2026-12-13T17:21:09+00:00",
+            "published-time": "2026-12-13T17:39:02+00:00"
         },
         {
             "name": "league/plates",
@@ -2895,7 +2896,7 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.4"
+        "php": "^8.6"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"
